@@ -1,54 +1,125 @@
 "use client";
 
-import { useEffect } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { useSession } from "@/lib/auth-client";
+import { useSession, signOut, updateUser } from "@/lib/auth-client";
 
 export default function ProfilePage() {
     const router = useRouter();
     const { data: session, isPending } = useSession();
+    const [name, setName] = useState("");
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         if (!isPending && !session?.user) {
-            toast.error("প্রোফাইল দেখতে অনুগ্রহ করে সাইন ইন করুন!");
+            toast.error("প্রোফাইল দেখতে অনুগ্রহ করে সাইন ইন করুন!", { id: "auth-required" });
             router.replace("/signin");
+        } else if (session?.user?.name) {
+            setName(session.user.name);
         }
     }, [isPending, session, router]);
 
+    const handleSignOut = async () => {
+        await signOut();
+        toast.success("সফলভাবে সাইন আউট হয়েছে!");
+        router.push("/");
+    };
+
+    const handleUpdate = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!name.trim()) {
+            toast.error("নাম খালি রাখা যাবে না!");
+            return;
+        }
+
+        setLoading(true);
+        const { error } = await updateUser({ name: name.trim() });
+        setLoading(false);
+
+        if (error) {
+            toast.error(error.message || "আপডেট করতে সমস্যা হয়েছে!");
+            return;
+        }
+
+        toast.success("আপনার নাম সফলভাবে আপডেট হয়েছে!");
+    };
+
     if (isPending || !session?.user) {
         return (
-            <div className="max-w-xl mx-auto px-4 py-12 animate-pulse">
-                <div className="h-40 bg-gray-200 rounded-2xl" />
+            <div className="max-w-2xl mx-auto px-4 py-12 animate-pulse space-y-4">
+                <div className="h-28 bg-gray-200 rounded-2xl" />
+                <div className="h-44 bg-gray-200 rounded-2xl" />
             </div>
         );
     }
 
     return (
-        <div className="max-w-xl mx-auto px-4 py-12">
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm space-y-6">
-                <h1 className="text-2xl font-bold text-gray-800 border-b pb-4">
-                    আমার প্রোফাইল
-                </h1>
+        <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-gray-900">আমার প্রোফাইল</h1>
+                <p className="text-sm text-gray-500 mt-1">
+                    আপনার অ্যাকাউন্টের তথ্য এখানে দেখুন।
+                </p>
+            </div>
 
-                <div className="space-y-3 text-gray-700">
+            {/* User Info Card */}
+            <div className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    {session.user.image ? (
+                        <img
+                            src={session.user.image}
+                            alt={session.user.name || "User"}
+                            className="w-14 h-14 rounded-xl object-cover"
+                        />
+                    ) : (
+                        <div className="w-14 h-14 rounded-xl bg-green-600 text-white flex items-center justify-center text-2xl font-bold">
+                            {session.user.name?.charAt(0).toUpperCase() || "U"}
+                        </div>
+                    )}
+
                     <div>
-                        <span className="text-sm text-gray-400 block">নাম</span>
-                        <span className="text-lg font-semibold">{session.user.name}</span>
-                    </div>
-                    <div>
-                        <span className="text-sm text-gray-400 block">ইমেইল</span>
-                        <span className="text-lg font-medium">{session.user.email}</span>
+                        <h2 className="text-lg font-bold text-gray-900">
+                            {session.user.name}
+                        </h2>
+                        <p className="text-sm text-gray-500">{session.user.email}</p>
                     </div>
                 </div>
 
-                <Link
-                    href="/profile/update"
-                    className="inline-block bg-green-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-green-700"
+                <button
+                    onClick={handleSignOut}
+                    className="px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50"
                 >
-                    তথ্য আপডেট করুন
-                </Link>
+                    ↩ সাইন আউট
+                </button>
+            </div>
+
+            {/* Update Name Card */}
+            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
+                <h2 className="text-lg font-bold text-gray-900">তথ্য</h2>
+
+                <form onSubmit={handleUpdate} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            নাম
+                        </label>
+                        <input
+                            type="text"
+                            required
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-green-700 text-white py-2.5 rounded-lg font-medium hover:bg-green-800 disabled:opacity-50"
+                    >
+                        {loading ? "আপডেট হচ্ছে..." : "আপডেট"}
+                    </button>
+                </form>
             </div>
         </div>
     );

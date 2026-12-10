@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -11,8 +12,15 @@ export default function Navbar({ categories }: { categories: Category[] }) {
     const pathname = usePathname();
     const router = useRouter();
     const { data: session } = useSession();
+    const [banglaDate, setBanglaDate] = useState("");
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    useEffect(() => {
+        setBanglaDate(getBanglaDate());
+    }, []);
 
     const handleSignOut = async () => {
+        setMenuOpen(false);
         await signOut();
         toast.success("সফলভাবে সাইন আউট হয়েছে!");
         router.push("/");
@@ -20,32 +28,68 @@ export default function Navbar({ categories }: { categories: Category[] }) {
 
     return (
         <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-            <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
                 {/* বাম পাশে লোগো ও বাংলা তারিখ */}
                 <Link href="/" className="flex flex-col">
                     <span className="text-xl font-bold text-green-700">🛒 বাজার দর</span>
-                    <span className="text-xs text-gray-500">{getBanglaDate()}</span>
+                    <span className="text-xs text-gray-500">{banglaDate}</span>
                 </Link>
 
-                {/* ডান পাশে Auth বাটন */}
-                <div className="flex items-center gap-2">
+                {/* ডান পাশে Auth / User Menu */}
+                <div className="relative">
                     {session?.user ? (
                         <>
-                            <Link
-                                href="/profile"
-                                className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-                            >
-                                {session.user.name || "প্রোফাইল"}
-                            </Link>
                             <button
-                                onClick={handleSignOut}
-                                className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+                                onClick={() => setMenuOpen(!menuOpen)}
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100"
                             >
-                                সাইন আউট
+                                {session.user.image ? (
+                                    <img
+                                        src={session.user.image}
+                                        alt={session.user.name || "User"}
+                                        className="w-8 h-8 rounded-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold text-sm">
+                                        {session.user.name?.charAt(0).toUpperCase() || "U"}
+                                    </div>
+                                )}
+                                <span className="text-sm font-medium text-gray-800">
+                                    {session.user.name}
+                                </span>
+                                <span className="text-xs text-gray-500">▾</span>
                             </button>
+
+                            {menuOpen && (
+                                <div className="absolute right-0 mt-2 w-60 bg-white border border-gray-200 rounded-xl shadow-lg p-4 z-50 space-y-3">
+                                    <div className="border-b border-gray-100 pb-3">
+                                        <p className="font-semibold text-gray-900 text-sm">
+                                            {session.user.name}
+                                        </p>
+                                        <p className="text-xs text-gray-500 truncate">
+                                            {session.user.email}
+                                        </p>
+                                    </div>
+
+                                    <Link
+                                        href="/profile"
+                                        onClick={() => setMenuOpen(false)}
+                                        className="block text-sm text-gray-700 hover:text-green-700 py-1"
+                                    >
+                                        👤 আমার প্রোফাইল
+                                    </Link>
+
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="w-full text-left text-sm text-red-600 hover:text-red-700 py-1"
+                                    >
+                                        ↩ সাইন আউট
+                                    </button>
+                                </div>
+                            )}
                         </>
                     ) : (
-                        <>
+                        <div className="flex items-center gap-2">
                             <Link
                                 href="/signin"
                                 className="px-3 py-1.5 text-sm font-medium text-green-700 border border-green-600 rounded-lg hover:bg-green-50"
@@ -58,7 +102,7 @@ export default function Navbar({ categories }: { categories: Category[] }) {
                             >
                                 সাইন আপ
                             </Link>
-                        </>
+                        </div>
                     )}
                 </div>
             </div>
@@ -69,8 +113,8 @@ export default function Navbar({ categories }: { categories: Category[] }) {
                     <Link
                         href="/"
                         className={`px-3 py-1 rounded-full text-sm whitespace-nowrap ${pathname === "/"
-                                ? "bg-green-600 text-white font-medium"
-                                : "text-gray-700 hover:bg-gray-200"
+                            ? "bg-green-600 text-white font-medium"
+                            : "text-gray-700 hover:bg-gray-200"
                             }`}
                     >
                         সব পণ্য
@@ -83,8 +127,8 @@ export default function Navbar({ categories }: { categories: Category[] }) {
                                 key={cat.id}
                                 href={href}
                                 className={`px-3 py-1 rounded-full text-sm whitespace-nowrap flex items-center gap-1 ${isActive
-                                        ? "bg-green-600 text-white font-medium"
-                                        : "text-gray-700 hover:bg-gray-200"
+                                    ? "bg-green-600 text-white font-medium"
+                                    : "text-gray-700 hover:bg-gray-200"
                                     }`}
                             >
                                 <span>{cat.icon}</span>

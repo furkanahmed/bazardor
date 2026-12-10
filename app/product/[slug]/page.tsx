@@ -22,7 +22,7 @@ export default function ProductDetailsPage() {
     // Protected route check
     useEffect(() => {
         if (!isPending && !session?.user) {
-            toast.error("বিস্তারিত দেখতে অনুগ্রহ করে সাইন ইন করুন!");
+            toast.error("বিস্তারিত দেখতে অনুগ্রহ করে সাইন ইন করুন!", { id: "auth-required" });
             router.replace("/signin");
         }
     }, [isPending, session, router]);
