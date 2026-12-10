@@ -3,7 +3,7 @@
 নিত্যপ্রয়োজনীয় পণ্যের আজকের বাজারদর দেখার একটি সহজ ওয়েব অ্যাপ্লিকেশন। সাধারণ মানুষ ও ক্রেতারা এখানে চাল, ডাল, তেল, সবজি, মাছ ও মাংসের প্রতিদিনের খুচরা দাম এবং বাজারভিত্তিক দামের তালিকা এক নজরে দেখতে পারবেন।
 
 ## লাইভ লিংক
-- Live Link: `YOUR_LIVE_LINK_HERE`
+- Live Link: https://bazardor-gray.vercel.app/
 
 ## ব্যবহৃত টেকনোলজি
 - **Next.js (App Router)** ও **React**
@@ -24,7 +24,7 @@
 
 ১. প্রথমে প্রজেক্টটি ক্লোন করুন:
 ```bash
-git clone YOUR_GITHUB_LINK_HERE
+git clone https://github.com/furkanahmed/bazardor
 cd bazardor
 ```
 
@@ -50,4 +50,4 @@ npm run dev
 এরপর ব্রাউজারে `http://localhost:3000` ওপেন করুন।
 
 ## GitHub রিপোজিটরি
-- GitHub Link: `YOUR_GITHUB_LINK_HERE`
+- GitHub Link: https://github.com/furkanahmed/bazardor
