@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useSession, signOut, updateUser } from "@/lib/auth-client";
+import Link from "next/link";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -95,31 +96,17 @@ export default function ProfilePage() {
             </div>
 
             {/* Update Name Card */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
-                <h2 className="text-lg font-bold text-gray-900">তথ্য</h2>
-
-                <form onSubmit={handleUpdate} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            নাম
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-green-700 text-white py-2.5 rounded-lg font-medium hover:bg-green-800 disabled:opacity-50"
-                    >
-                        {loading ? "আপডেট হচ্ছে..." : "আপডেট"}
-                    </button>
-                </form>
+            <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
+                <div>
+                    <h2 className="text-lg font-bold text-gray-900">তথ্য</h2>
+                    <p className="text-sm text-gray-500">আপনার নাম পরিবর্তন করতে চাইলে আপডেট করুন।</p>
+                </div>
+                <Link
+                    href="/profile/update"
+                    className="bg-green-700 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-green-800"
+                >
+                    তথ্য আপডেট করুন
+                </Link>
             </div>
         </div>
     );

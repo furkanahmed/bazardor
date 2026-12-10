@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { signUp, signIn } from "@/lib/auth-client";
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub } from "react-icons/fa";
 
 export default function SignUpPage() {
     const router = useRouter();
@@ -111,19 +113,21 @@ export default function SignUpPage() {
                     <button
                         type="button"
                         onClick={() => handleSocialLogin("google")}
-                        className="w-full border border-gray-300 py-2.5 rounded-lg font-medium hover:bg-gray-50"
+                        className="w-full border border-gray-300 py-2.5 rounded-lg font-medium hover:bg-gray-50 flex items-center justify-center gap-2"
                     >
+                        <FcGoogle size={20} />
                         Google দিয়ে চালিয়ে যান
                     </button>
+
                     <button
                         type="button"
                         onClick={() => handleSocialLogin("github")}
-                        className="w-full border border-gray-300 py-2.5 rounded-lg font-medium hover:bg-gray-50"
+                        className="w-full border border-gray-300 py-2.5 rounded-lg font-medium hover:bg-gray-50 flex items-center justify-center gap-2"
                     >
+                        <FaGithub size={20} />
                         GitHub দিয়ে চালিয়ে যান
                     </button>
                 </div>
-
                 <p className="text-center text-sm text-gray-600 mt-6">
                     আগে থেকেই অ্যাকাউন্ট আছে?{" "}
                     <Link href="/signin" className="text-green-600 font-medium hover:underline">

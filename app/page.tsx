@@ -38,7 +38,11 @@ export default async function HomePage() {
           </a>
         </div>
 
-        <div className="text-8xl sm:text-9xl select-none">🛒</div>
+        <img
+          src="/bazar-hero.png"
+          alt="বাজার দর হিরো"
+          className="w-64 sm:w-80 h-auto object-contain"
+        />
       </section>
 
       {/* Section A: আজ দাম বেড়েছে ▲ */}
